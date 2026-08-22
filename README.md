@@ -1,4 +1,4 @@
-# LLM Wiki — template
+# Wiki-LLMe-Brain
 
 An empty scaffold for the [LLM Wiki pattern](llm-wiki-idea.md): a personal knowledge
 base an LLM agent incrementally builds and maintains as a directory of interlinked
