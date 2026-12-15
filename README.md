@@ -28,11 +28,10 @@ instead of searching the raw sources again for every question. Read his text fir
   macOS for every push.
 
 ```mermaid
-flowchart LR
+flowchart TD
   S[Session starts in any repo] --> H[wiki-context.sh]
   H -->|page names and log titles| A[Agent]
-  A -->|opens the pages it needs| W[(wiki/)]
-  A -->|files new findings| W
+  A <-->|opens pages, files findings| W[(wiki/)]
 ```
 
 ## What a session receives
