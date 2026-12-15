@@ -6,7 +6,7 @@ and projects built along the way. You (Claude) own the `wiki/` layer entirely �
 create pages, update them as new sources arrive, maintain cross-references, and keep
 things consistent. The human curates sources, directs analysis, and asks questions.
 
-Full background on the pattern: see `llm-wiki-idea.md` in this directory.
+Full background on the pattern: Andrej Karpathy's [LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f).
 
 ## Layout
 
@@ -87,9 +87,10 @@ Unlike ingest/query/lint above (which run when asked), this one is passive: watc
 every conversation in this project for substantive content and file it without
 being asked. Judge each exchange, don't log everything.
 
-Only active in sessions started in this project directory — this file has to be
-loaded for the convention to apply. Nothing happens in other repos or other agents
-unless they load an equivalent file (see Notes).
+This file only loads in sessions started in this directory. To file findings from
+other repos too, add the rule in `hooks/global-claude-md.example.md` to your global
+`~/.claude/CLAUDE.md`, and install the hook in `hooks/` so those sessions can see which
+pages exist (see Notes).
 
 **File it when**, concretely:
 - New technical fact ("Postgres EXPLAIN ANALYZE shows actual vs planned rows")
@@ -110,17 +111,33 @@ Test: would future-you search the wiki to find this again? If no, skip.
    `projects/` page over dumping a new page — check `index.md` first.
 2. If nothing existing fits, create a dated note in `wiki/synthesis/` instead.
 3. Update `index.md` if a page was created or newly cross-referenced.
-4. Append `## [YYYY-MM-DD] auto | <short topic>` to `log.md`.
+4. Append `## [YYYY-MM-DD] auto | <short topic>` to `log.md`. Keep the `## ` prefix, so
+   the log stays searchable by heading.
 5. Mention in one line to the user what got filed and where — don't ask permission
    first, but stay visible.
 
 Don't re-file the same fact twice — check if a page already covers it before writing.
+
+**Explicit override.** If the user says "log this" / "file this" / "add to wiki" /
+"remember this in the wiki", that is a direct command, not a judgement call. Skip the
+"is this substantive?" test and file it immediately using the steps above. The passive
+rule is a background instruction, and agents sometimes skip those silently; a direct
+request is followed much more reliably.
 
 ## Notes
 
 - No search tooling yet — `index.md` is the index. Revisit (e.g. qmd,
   github.com/tobi/qmd) if the wiki grows past ~100 sources and index.md stops being
   enough.
+- Context in other repos arrives through a hook, not by reading this file.
+  `hooks/wiki-context.sh` injects page names and recent log titles when a session
+  starts. Two limits (details in `docs/session-start-hook.md`):
+  - *Names, never content.* Open a page before citing it. Outside this repo, that read
+    needs the folder access shown in `hooks/settings.example.json`.
+  - *Not in new subagents.* They inherit the filing rules but not the hook's output. If
+    you spawn one that may file to the wiki, tell it to read `wiki/index.md` first.
+- `log.md` rotation: when it passes about 60 KB, move older entries to
+  `wiki/log-archive-YYYY-MM.md` and keep the live file recent.
 - The Obsidian vault root is `wiki/`, not the repo root — `raw/` sits outside the
   vault on purpose (sources aren't meant to be browsed/edited in Obsidian, only read
   by agents). Attachment folder is `wiki/assets/`.
